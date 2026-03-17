@@ -1,0 +1,679 @@
+Perfecto. Partamos con el PRD/GDD maestro listo para usar con GPT-5.4 como agente principal de desarrollo.
+
+PRD / GDD Maestro
+Proyecto: juego 2D puzzle-platformer en Phaser inspirado en A Grim Granny
+1. Visión del producto
+
+Desarrollar un videojuego 2D HTML5 con Phaser + TypeScript, orientado a desktop, con estética oscura/caricaturesca y foco en plataformas, puzles, timing e interacción contextual.
+
+El objetivo es construir un MVP sólido, corto y pulido, que sirva como:
+
+producto jugable real
+
+base para iteraciones futuras
+
+ejercicio serio de mejora técnica en desarrollo de videojuegos web
+
+2. Objetivo principal
+
+Crear un juego con:
+
+movimiento lateral
+
+salto preciso
+
+colisiones confiables
+
+hazards
+
+objetos interactivos
+
+checkpoints
+
+progresión por niveles
+
+dificultad creciente basada en puzles y timing
+
+Debe sentirse como un juego comercial indie pequeño, no como una demo técnica improvisada.
+
+3. Objetivos de negocio y aprendizaje
+Objetivos de producto
+
+Tener un vertical slice convincente
+
+Tener un MVP publicable en web
+
+Contar con una arquitectura reutilizable
+
+Objetivos técnicos
+
+dominar Phaser
+
+mejorar TypeScript aplicado a videojuegos
+
+practicar arquitectura por escenas, entidades y sistemas
+
+aprender pipeline de assets, tilemaps y game feel
+
+4. Público objetivo
+Primario
+
+Jugadores de escritorio que disfrutan:
+
+puzzle-platformers
+
+juegos 2D con estética dark/cartoon
+
+desafíos cortos e inteligentes
+
+Secundario
+
+Desarrolladores o recruiters que evalúan el proyecto como portafolio técnico.
+
+5. Propuesta de valor
+
+Un juego 2D web que combine:
+
+controles agradables
+
+puzles simples pero bien diseñados
+
+niveles cortos y memorables
+
+estética siniestra con humor ligero
+
+ejecución rápida en navegador
+
+6. Alcance del MVP
+Incluye
+
+1 personaje jugable
+
+8 a 12 niveles
+
+menú principal
+
+selección de nivel
+
+sistema de checkpoints
+
+sistema de reinicio rápido
+
+puertas, llaves, switches o cajas
+
+hazards
+
+audio básico
+
+guardado local de progreso
+
+No incluye
+
+multiplayer
+
+mobile-first
+
+narrativa compleja
+
+combate avanzado
+
+jefes
+
+online leaderboard
+
+editor de niveles dentro del juego
+
+7. Premisa creativa
+
+Una anciana tétrica y extraña atraviesa escenarios peligrosos y absurdos para alcanzar objetivos específicos.
+El tono debe sentirse:
+
+oscuro
+
+caricaturesco
+
+incómodo pero entretenido
+
+más “curioso y macabro” que terror puro
+
+No se busca horror realista.
+Se busca una experiencia visual clara y jugable.
+
+8. Pilar de diseño
+Pilar 1: control preciso
+
+El jugador debe sentir que el personaje responde bien.
+
+Pilar 2: legibilidad
+
+Siempre debe entenderse:
+
+qué mata
+
+qué se puede activar
+
+cuál es el objetivo
+
+Pilar 3: niveles cortos
+
+Cada nivel debe enseñar o exigir algo concreto.
+
+Pilar 4: dificultad por diseño
+
+La complejidad sube por combinación de mecánicas, no por desorden.
+
+9. Core gameplay loop
+
+Entrar al nivel
+
+Observar layout y amenazas
+
+Probar una interacción
+
+Resolver secuencia, timing o puzle
+
+Llegar a la salida
+
+Desbloquear siguiente nivel
+
+10. Mecánicas principales
+Movimiento
+
+caminar izquierda/derecha
+
+salto
+
+caída
+
+reinicio rápido del nivel
+
+Interacción
+
+activar switch
+
+abrir puerta
+
+recoger llave
+
+empujar caja
+
+activar checkpoint
+
+Riesgos
+
+púas
+
+fuego o ácido
+
+plataformas que caen
+
+enemigos simples o hazards móviles
+
+Progresión
+
+completar nivel
+
+desbloquear nivel siguiente
+
+guardar progreso local
+
+11. Sensación de juego esperada
+
+El movimiento debe incluir:
+
+aceleración suave
+
+coyote time
+
+jump buffer
+
+gravedad ajustada
+
+animaciones claras de idle/run/jump/fall
+
+El reinicio debe ser casi instantáneo para evitar frustración.
+
+12. Plataforma objetivo
+Fase 1
+
+Desktop web
+
+Chrome
+
+Edge
+
+Firefox
+
+Resolución base
+
+1280x720
+
+Input
+
+teclado
+
+WASD o flechas
+
+tecla de interacción
+
+tecla de reinicio
+
+13. Stack técnico definitivo
+
+Phaser
+
+TypeScript
+
+Vite
+
+Tiled para mapas
+
+localStorage para progreso
+
+GitHub para control de versiones
+
+Playwright para pruebas mínimas
+
+Vitest para lógica aislada
+
+14. Arquitectura del proyecto
+src/
+  main.ts
+  game/
+    config/
+    core/
+    scenes/
+    entities/
+    systems/
+    ui/
+    levels/
+    types/
+public/
+  assets/
+    images/
+    audio/
+    tilemaps/
+Reglas arquitectónicas
+
+escenas para orquestación
+
+entidades para comportamiento específico
+
+sistemas para lógica transversal
+
+datos de nivel separados del código
+
+evitar meter toda la lógica en GameScene
+
+15. Escenas requeridas
+BootScene
+
+Configuración inicial.
+
+PreloadScene
+
+Carga de assets.
+
+MainMenuScene
+
+Menú principal.
+
+LevelSelectScene
+
+Selección de niveles.
+
+GameScene
+
+Lógica principal del nivel.
+
+UIScene
+
+HUD y overlays.
+
+PauseScene
+
+Pausa.
+
+GameOverScene o sistema de respawn inmediato
+
+Muerte y reinicio.
+
+16. Entidades mínimas
+
+Player
+
+Door
+
+Switch
+
+Key
+
+Checkpoint
+
+Hazard
+
+MovableBox
+
+ExitGoal
+
+17. Sistemas mínimos
+
+InputSystem
+
+CollisionSystem
+
+InteractionSystem
+
+LevelSystem
+
+SaveSystem
+
+AudioSystem
+
+CameraSystem
+
+18. Diseño de niveles
+Regla general
+
+Cada nivel debe:
+
+enseñar una idea
+
+probar esa idea
+
+combinarla con otra
+
+Duración objetivo por nivel
+
+30 a 90 segundos en primera pasada
+
+Curva
+
+niveles 1-3: onboarding
+
+niveles 4-7: combinación
+
+niveles 8-12: desafío
+
+19. Ejemplo de progresión de niveles
+Nivel 1
+
+Moverse, saltar, llegar a la salida.
+
+Nivel 2
+
+Introducción a hazard fijo.
+
+Nivel 3
+
+Switch que abre puerta.
+
+Nivel 4
+
+Caja movible para alcanzar plataforma.
+
+Nivel 5
+
+Checkpoint + timing.
+
+Nivel 6
+
+Secuencia de switch y hazard.
+
+Nivel 7
+
+Llave + ruta alternativa.
+
+Nivel 8
+
+Plataforma caída + caja.
+
+Nivel 9
+
+Combinación de todo.
+
+Nivel 10-12
+
+Refinamiento y desafío final del MVP.
+
+20. Dirección de arte
+Estilo
+
+2D
+
+dark cartoon
+
+pixel art o low-res estilizado
+
+Principios visuales
+
+siluetas claras
+
+hazards reconocibles al instante
+
+interactivos con color o brillo diferenciador
+
+fondo con menor contraste que el gameplay
+
+UI
+
+mínima
+
+legible
+
+coherente con el tono oscuro
+
+21. Dirección de audio
+SFX
+
+salto
+
+aterrizaje
+
+switch
+
+puerta
+
+checkpoint
+
+muerte
+
+recogida de llave
+
+Música
+
+loop ambiental por menú
+
+loop de gameplay simple y repetible
+
+22. Métricas de calidad del MVP
+
+El MVP estará aprobado si:
+
+el personaje se siente bien al controlar
+
+los niveles se entienden sin tutorial invasivo
+
+la progresión funciona
+
+no hay bugs graves de colisión
+
+el reinicio es rápido
+
+el juego corre bien en navegador de escritorio
+
+23. Riesgos del proyecto
+Riesgo 1
+
+Código espagueti generado por IA.
+
+Mitigación: desarrollo por módulos y revisiones frecuentes.
+
+Riesgo 2
+
+Juego sin “feeling”.
+
+Mitigación: priorizar movimiento y game feel antes que contenido.
+
+Riesgo 3
+
+Puzles aburridos.
+
+Mitigación: diseñar primero ideas, luego construir niveles.
+
+Riesgo 4
+
+Scope creep.
+
+Mitigación: congelar MVP y postergar extras.
+
+24. Roadmap de ejecución
+Sprint 1
+
+setup del proyecto
+
+escenas base
+
+preload
+
+arquitectura inicial
+
+Sprint 2
+
+player controller
+
+colisiones
+
+cámara
+
+animaciones básicas
+
+Sprint 3
+
+interacción
+
+switch
+
+puerta
+
+hazard
+
+checkpoints
+
+Sprint 4
+
+integración de niveles con Tiled
+
+selección de nivel
+
+save local
+
+Sprint 5
+
+vertical slice con 3 niveles pulidos
+
+Sprint 6
+
+producción de 8 a 12 niveles
+
+audio
+
+partículas
+
+pulido
+
+Sprint 7
+
+QA
+
+optimización
+
+build final
+
+25. Definición de terminado
+
+Una feature se considera terminada cuando:
+
+funciona
+
+está integrada con colisiones e input
+
+tiene feedback visual
+
+no rompe otras escenas
+
+tiene criterio de prueba claro
+
+está documentada
+
+26. Instrucciones para GPT-5.4
+
+Usar GPT-5.4 como:
+
+arquitecto del repo
+
+implementador por módulos
+
+revisor técnico
+
+diseñador técnico de niveles
+
+debugger y refactorizador
+
+Reglas de uso
+
+pedir una feature por vez
+
+pedir archivos concretos
+
+exigir criterios de aceptación
+
+revisar antes de seguir
+
+no pedir el juego completo de una sola vez
+
+27. Primeros prompts operativos recomendados
+Prompt 1
+
+“Crea la estructura inicial de un proyecto Phaser + TypeScript + Vite para un puzzle-platformer 2D desktop-first. Quiero arquitectura separada por scenes, entities, systems y core.”
+
+Prompt 2
+
+“Genera BootScene, PreloadScene y MainMenuScene con tipado limpio, navegación entre escenas y carga de assets preparada para escalabilidad.”
+
+Prompt 3
+
+“Implementa Player.ts con movimiento lateral, salto, coyote time, jump buffer, colisiones Arcade Physics y animaciones básicas.”
+
+Prompt 4
+
+“Diseña un sistema de interacción con switch, puerta, llave y checkpoint desacoplado de GameScene.”
+
+Prompt 5
+
+“Propón 12 niveles cortos con curva de aprendizaje progresiva para un puzzle-platformer oscuro con humor macabro.”
+
+28. Decisión final del proyecto
+Modelo principal
+
+GPT-5.4
+
+Framework
+
+Phaser
+
+Lenguaje
+
+TypeScript
+
+Target
+
+Desktop web
+
+Tipo de juego
+
+Puzzle-platformer 2D inspirado en A Grim Granny
+
+Meta
+
+MVP jugable, corto, pulido y con buena arquitectura
