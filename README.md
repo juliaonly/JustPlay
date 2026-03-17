@@ -2,16 +2,16 @@
 
 Repo de juegos virtuales
 
-Starter project for a desktop-first 2D puzzle-platformer built with Phaser, TypeScript, and Vite.
+Prototype hub built with Phaser, TypeScript, and Vite.
 
 ## Current slice
 
-- Phaser + TypeScript + Vite project scaffolded inside `C:\Zackompany\JustPlay`
-- Scene architecture split into boot, preload, menu, level select, gameplay, UI, and pause
-- Graybox entities for player, doors, switches, keys, checkpoints, hazards, exit, and movable boxes
-- Twelve prototype levels defined as data, not hardcoded inside the scene
-- Local progress persistence through `localStorage`
-- Unit tests for progression logic and a Playwright smoke test for scene navigation
+- `JustPlay` hub menu that routes into `Keys` or the adventure prototype
+- `Keys`: puzzle-platformer with switches, keys, checkpoints, 12 stages, and a 5-life run loop
+- `Adventure`: one long top-down action-RPG prototype with class select, combat, enemies, experience, level-ups, attributes, weapons, health, and mana
+- Scene architecture split by hub, puzzle game, and adventure mode
+- Local progress persistence for unlocked `Keys` stages
+- Unit tests for progression logic and Playwright smoke tests for hub navigation
 
 ## Commands
 
@@ -47,5 +47,5 @@ public/
 ## Notes
 
 - Art and audio are runtime-generated placeholders so the gameplay loop is runnable before the final asset pipeline exists.
-- The project is aligned to the PRD/GDD roadmap and is ready for the next pass on Tiled maps, authored art, and deeper level iteration.
+- The project is aligned to the PRD/GDD roadmap, but both modes still need real playtest balancing and authored assets.
 

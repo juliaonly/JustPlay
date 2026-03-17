@@ -52,6 +52,11 @@ export class GameScene extends Phaser.Scene {
     this.deaths = data.deaths ?? 0;
     this.activeCheckpointId = data.checkpointId ?? null;
     this.transitioning = false;
+    if (!keysSession.hasActiveRun()) {
+      keysSession.startRun(this.currentLevelIndex);
+    } else {
+      keysSession.setCurrentLevel(this.currentLevelIndex);
+    }
     this.level = levelSystem.getLevel(this.currentLevelIndex);
     this.respawnPoint = this.resolveSpawnPoint(this.level, this.activeCheckpointId);
   }

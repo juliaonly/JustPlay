@@ -36,6 +36,10 @@ export class UIScene extends Phaser.Scene {
   private statsText!: Phaser.GameObjects.Text;
   private objectiveText!: Phaser.GameObjects.Text;
   private bannerText!: Phaser.GameObjects.Text;
+  private currentDeaths = 0;
+  private currentCheckpointId: string | null = null;
+  private currentLives = 5;
+  private maxLives = 5;
 
   constructor() {
     super(SCENE_KEYS.UI);
@@ -97,11 +101,13 @@ export class UIScene extends Phaser.Scene {
 
     const onLevelReady = (payload: LevelReadyPayload) => {
       this.bannerText.setVisible(false);
+      this.currentDeaths = payload.deaths;
+      this.currentCheckpointId = null;
+      this.currentLives = payload.livesRemaining;
+      this.maxLives = payload.maxLives;
       this.titleText.setText(`Stage ${payload.levelIndex}: ${payload.name}`);
       this.hintText.setText(payload.hint);
-      this.statsText.setText(
-        this.buildStatsLabel(payload.deaths, null, payload.livesRemaining, payload.maxLives),
-      );
+      this.statsText.setText(this.buildStatsLabel());
       this.objectiveText.setText(this.buildObjectiveLabel(payload.objectiveState));
     };
 
@@ -110,14 +116,11 @@ export class UIScene extends Phaser.Scene {
     };
 
     const onStatsChanged = (payload: StatsPayload) => {
-      this.statsText.setText(
-        this.buildStatsLabel(
-          payload.deaths,
-          payload.checkpointId,
-          payload.livesRemaining,
-          payload.maxLives,
-        ),
-      );
+      this.currentDeaths = payload.deaths;
+      this.currentCheckpointId = payload.checkpointId;
+      this.currentLives = payload.livesRemaining;
+      this.maxLives = payload.maxLives;
+      this.statsText.setText(this.buildStatsLabel());
     };
 
     const onLevelCompleted = (payload: LevelCompletedPayload) => {
@@ -130,14 +133,9 @@ export class UIScene extends Phaser.Scene {
     };
 
     const onLivesChanged = (payload: LivesPayload) => {
-      const currentText = this.statsText.text;
-      const checkpointMatch = currentText.includes('Checkpoint:')
-        ? currentText.split('Checkpoint: ')[1]
-        : 'start';
-
-      this.statsText.setText(
-        this.buildStatsLabel(0, checkpointMatch, payload.livesRemaining, payload.maxLives),
-      );
+      this.currentLives = payload.livesRemaining;
+      this.maxLives = payload.maxLives;
+      this.statsText.setText(this.buildStatsLabel());
     };
 
     const onRunFailed = () => {
@@ -162,15 +160,10 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
-  private buildStatsLabel(
-    deaths: number,
-    checkpointId: string | null,
-    livesRemaining: number,
-    maxLives: number,
-  ): string {
-    return checkpointId
-      ? `Lives: ${livesRemaining}/${maxLives}  |  Falls: ${deaths}  |  Checkpoint: ${checkpointId}`
-      : `Lives: ${livesRemaining}/${maxLives}  |  Falls: ${deaths}  |  Checkpoint: start`;
+  private buildStatsLabel(): string {
+    return this.currentCheckpointId
+      ? `Lives: ${this.currentLives}/${this.maxLives}  |  Falls: ${this.currentDeaths}  |  Checkpoint: ${this.currentCheckpointId}`
+      : `Lives: ${this.currentLives}/${this.maxLives}  |  Falls: ${this.currentDeaths}  |  Checkpoint: start`;
   }
 
   private buildObjectiveLabel(state: ObjectiveState): string {

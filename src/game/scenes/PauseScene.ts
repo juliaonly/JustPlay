@@ -33,7 +33,7 @@ export class PauseScene extends Phaser.Scene {
       this.resumeGame();
     });
 
-    new MenuButton(this, 640, 430, 260, 'Level Select', () => {
+    new MenuButton(this, 640, 430, 260, 'Keys Menu', () => {
       this.scene.stop(SCENE_KEYS.UI);
       this.scene.stop(SCENE_KEYS.GAME);
       this.scene.start(SCENE_KEYS.KEYS_MENU);
