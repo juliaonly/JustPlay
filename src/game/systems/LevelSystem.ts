@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../types/level';
-import type { SaveData } from './SaveSystem';
+import type { LevelCompletionRecordInput, SaveData } from './SaveSystem';
 import { SaveSystem } from './SaveSystem';
 
 export class LevelSystem {
@@ -34,13 +34,17 @@ export class LevelSystem {
     return this.saveSystem.read().unlockedLevel;
   }
 
+  getCompletedLevelCount(): number {
+    return this.saveSystem.read().completedLevelIds.length;
+  }
+
   getHighestUnlockedPlayable(): number {
     return Math.min(this.getUnlockedLevel(), this.getTotalLevels());
   }
 
-  completeLevel(levelIndex: number): SaveData {
+  completeLevel(levelIndex: number, result: LevelCompletionRecordInput = {}): SaveData {
     const level = this.getLevel(levelIndex);
-    return this.saveSystem.markLevelComplete(level.id, levelIndex);
+    return this.saveSystem.markLevelComplete(level.id, levelIndex, result);
   }
 
   getNextLevelIndex(levelIndex: number): number | null {

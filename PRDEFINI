@@ -1,0 +1,1429 @@
+# JUSTPLAY-DEFINITIVE-PRD-AND-BACKLOG.md
+
+# JustPlay Definitive
+## PRD + Backlog Técnico + Prompts Operativos para GPT-5.4 / Copilot
+
+- Proyecto: `JustPlay`
+- Fecha base: `2026-03-17`
+- Stack base: `Phaser + TypeScript + Vite`
+- Estado base:
+  - `Keys` funcional y más maduro
+  - `Adventure` funcional pero más experimental
+  - plataforma/hub ya existente
+  - assets finales no integrados todavía
+
+---
+
+# 1. Product Requirements Document (PRD)
+
+## 1.1 Resumen del producto
+
+`JustPlay` será una **plataforma de aventuras 2D compactas**, con identidad común, producción cuidada y dos experiencias principales:
+
+- **Keys Definitive**  
+  Puzzle-action/platformer oscuro, corto, pulido y altamente legible.
+
+- **Adventure Reborn**  
+  Mini-ARPG top-down con clases, combate, exploración por áreas y progresión persistente.
+
+El producto final no debe sentirse como “repositorio de demos”, sino como una **colección curada de campañas breves con estándar premium**.
+
+---
+
+## 1.2 Problema que resuelve
+
+Hoy `JustPlay` tiene base técnica y gameplay real, pero todavía arrastra señales claras de prototipo:
+
+- identidad de producto incompleta,
+- arte placeholder,
+- audio prácticamente ausente,
+- UX aún funcional más que premium,
+- `Adventure` muy concentrado en una escena monolítica,
+- pipeline de contenido incompleto.
+
+El PRD busca cerrar esa brecha.
+
+---
+
+## 1.3 Objetivo principal
+
+Pasar de:
+
+> “hub con dos prototipos jugables”
+
+a:
+
+> “plataforma indie con dos experiencias cortas, coherentes, terminables y con valor de producto”.
+
+---
+
+## 1.4 Objetivos específicos
+
+### Objetivos de producto
+- definir identidad unificada de plataforma,
+- terminar `Keys` como campaña cerrada,
+- reconstruir `Adventure` con arquitectura modular,
+- elevar el hub a capa premium,
+- mejorar percepción de calidad audiovisual y de control.
+
+### Objetivos de experiencia
+- legibilidad inmediata,
+- feedback fuerte,
+- progreso claro,
+- buena respuesta del control,
+- atmósfera consistente,
+- sensación de avance y cierre.
+
+### Objetivos técnicos
+- pipeline real de assets,
+- pipeline real de niveles/mapas,
+- persistencia compartida,
+- modularización,
+- mejor cobertura de pruebas,
+- base escalable para futuras iteraciones.
+
+---
+
+## 1.5 Usuarios objetivo
+
+### Perfil A — jugador retro moderno
+Busca:
+- aventuras compactas,
+- pixel art trabajado,
+- exploración o puzles con claridad,
+- campañas breves pero memorables.
+
+### Perfil B — jugador de acción 2D / ARPG ligero
+Busca:
+- combate responsivo,
+- builds simples pero interesantes,
+- clases distinguibles,
+- loop corto y satisfactorio.
+
+### Perfil C — jugador casual con gusto por indies
+Busca:
+- estética atractiva,
+- onboarding claro,
+- dificultad ajustable,
+- sesiones de juego manejables.
+
+---
+
+## 1.6 Propuesta de valor
+
+### JustPlay
+- dos experiencias jugables con identidad compartida,
+- tono oscuro elegante,
+- producción compacta pero cuidada,
+- foco en calidad más que cantidad.
+
+### Keys Definitive
+- puzzles + plataformas + tensión ritual
+- legible, rejugable y con dificultad escalable
+
+### Adventure Reborn
+- combate top-down ágil
+- progresión compacta
+- exploración por áreas memorables
+
+---
+
+## 1.7 Pilares del producto
+
+1. **Clarity first**  
+   El jugador entiende el espacio, el objetivo y las reglas.
+
+2. **Dense compact content**  
+   Poco contenido, pero con intención y personalidad.
+
+3. **Atmosphere with function**  
+   La atmósfera no solo adorna; también orienta y refuerza.
+
+4. **Strong feedback loop**  
+   Todo input importante recibe respuesta audiovisual y sistémica.
+
+5. **Shared identity across modes**  
+   Ambos juegos se sienten parte del mismo universo.
+
+---
+
+## 1.8 No objetivos
+
+No forman parte del alcance actual:
+- multijugador,
+- online,
+- backend obligatorio,
+- live service,
+- crafting profundo,
+- inventario grande,
+- procedural generation compleja,
+- más de dos campañas grandes,
+- editor de niveles para usuarios,
+- monetización compleja.
+
+---
+
+# 2. Definición del producto final
+
+## 2.1 JustPlay Platform Layer
+
+Debe incluir:
+- hub principal,
+- perfiles / save slots,
+- settings globales,
+- codex,
+- achievements / emblemas,
+- stats básicas,
+- transiciones y presentación premium.
+
+## 2.2 Keys Definitive
+
+Debe incluir:
+- campaña de 4 capítulos,
+- 12 niveles reorganizados y mejorados,
+- arte final por capítulo,
+- feedback visual/sonoro consistente,
+- hazards avanzados,
+- secretos,
+- meta-progresión ligera,
+- dificultad seleccionable.
+
+## 2.3 Adventure Reborn
+
+Debe incluir:
+- 5 macroáreas,
+- 2 clases,
+- combate mejorado,
+- 3 o 4 familias de enemigos,
+- 2 minibosses,
+- 1 boss final,
+- persistencia,
+- itemización mínima,
+- progreso con level up y equipo.
+
+---
+
+# 3. Requisitos funcionales
+
+## 3.1 Requisitos funcionales compartidos
+
+- RF-001: el usuario debe poder entrar al hub principal y elegir una experiencia.
+- RF-002: el usuario debe poder guardar y continuar progreso mediante perfil/slot.
+- RF-003: el usuario debe poder ajustar settings globales.
+- RF-004: el sistema debe persistir preferencias.
+- RF-005: el sistema debe mostrar progreso global.
+- RF-006: el sistema debe soportar codex y logros.
+- RF-007: el sistema debe comunicar guardado, desbloqueos y resultados.
+
+---
+
+## 3.2 Requisitos funcionales de Keys
+
+- RF-K-001: el jugador debe poder iniciar campaña desde capítulo/nivel desbloqueado.
+- RF-K-002: cada nivel debe tener objetivo claro y salida consistente.
+- RF-K-003: el jugador debe poder interactuar con llaves, switches, checkpoints y salida.
+- RF-K-004: el sistema debe registrar progreso por capítulo y nivel.
+- RF-K-005: el jugador debe recibir feedback claro al morir, completar o descubrir secretos.
+- RF-K-006: el jugador debe poder jugar en múltiples dificultades.
+- RF-K-007: el sistema debe soportar ranking básico por tiempo y/o deaths.
+- RF-K-008: el sistema debe soportar collectibles opcionales.
+
+---
+
+## 3.3 Requisitos funcionales de Adventure
+
+- RF-A-001: el jugador debe poder elegir clase.
+- RF-A-002: el sistema debe persistir progreso de campaña.
+- RF-A-003: el jugador debe poder explorar múltiples áreas conectadas.
+- RF-A-004: el combate debe soportar ataque base, skill y movilidad defensiva.
+- RF-A-005: el jugador debe poder subir de nivel y mejorar stats.
+- RF-A-006: el sistema debe soportar itemización mínima.
+- RF-A-007: el sistema debe soportar minibosses y boss final.
+- RF-A-008: el sistema debe comunicar objetivos activos, progreso y recompensas.
+- RF-A-009: el sistema debe permitir reanudar la partida.
+
+---
+
+# 4. Requisitos no funcionales
+
+## 4.1 Performance
+- RNF-001: el juego debe correr de forma estable en navegador desktop moderno.
+- RNF-002: las escenas no deben tener stutter notable por carga evitable.
+- RNF-003: la carga de assets debe estar organizada y controlada.
+
+## 4.2 Mantenibilidad
+- RNF-004: `Adventure` no debe concentrar la mayor parte de la lógica en una sola escena.
+- RNF-005: los sistemas compartidos deben tener responsabilidades claras.
+- RNF-006: los datos de niveles/áreas deben estar separados de la lógica principal.
+
+## 4.3 Escalabilidad
+- RNF-007: el pipeline debe permitir sumar assets y contenido sin romper la arquitectura.
+- RNF-008: el sistema de guardado debe ser versionable.
+
+## 4.4 UX / Accesibilidad
+- RNF-009: settings y dificultad deben persistir.
+- RNF-010: el feedback no debe depender solo del color.
+- RNF-011: debe existir remapeo o al menos una base razonable para implementarlo.
+- RNF-012: debe existir reducción opcional de screen shake/ruido visual.
+
+---
+
+# 5. Arquitectura objetivo
+
+## 5.1 Capas
+
+### Capa de plataforma
+- perfil
+- settings
+- audio global
+- logros
+- codex
+- estadísticas
+
+### Capa de contenido
+- niveles de Keys
+- áreas de Adventure
+- texto narrativo
+- atlas
+- audio assets
+- tilemaps
+
+### Capa de gameplay
+- entidades
+- systems
+- escenas
+- reglas de progresión
+
+### Capa de UI
+- menús
+- HUD
+- modales
+- transiciones
+- feedback banners
+
+---
+
+## 5.2 Módulos compartidos a crear
+
+- `AssetManifest.ts`
+- `AudioCatalog.ts`
+- `ProfileSaveSystem.ts`
+- `SettingsStore.ts`
+- `CodexStore.ts`
+- `AchievementsStore.ts`
+- `StatsStore.ts`
+- `NarrativeTextBank.ts`
+
+---
+
+## 5.3 Refactor clave de Adventure
+
+Extraer desde `AdventureGameScene.ts`:
+
+- `CombatSystem.ts`
+- `StatsSystem.ts`
+- `EnemyAISystem.ts`
+- `ProjectileSystem.ts`
+- `LootSystem.ts`
+- `ObjectiveSystem.ts`
+- `AdventurePersistence.ts`
+- `AdventureHudPresenter.ts`
+
+---
+
+# 6. Especificación de contenido
+
+# 6.1 Keys Definitive
+
+## Estructura de campaña
+- Capítulo 1: Foyer of Ash
+- Capítulo 2: Bell Tower
+- Capítulo 3: Wakekeeper Halls
+- Capítulo 4: Last Vigil
+
+## Contenido mínimo
+- 12 niveles revisados
+- 1 identidad visual por capítulo
+- 1 gimmick fuerte por capítulo
+- 1 cierre o setpiece por capítulo
+- secretos opcionales
+- collectibles secundarios
+- codex/reliquia por capítulo
+
+## Mecánicas nuevas prioritarias
+- hazards móviles
+- switches temporizados
+- plataformas temporales
+- puzzles de relay
+- mejor feedback de checkpoint y puerta
+- secretos opcionales
+
+---
+
+# 6.2 Adventure Reborn
+
+## Macroáreas
+- Cemetery Outskirts
+- Flooded Chapel
+- Bone Archive
+- Moon Forge Crypt
+- Warden Vault
+
+## Clases
+- Warrior
+- Sorcerer
+
+## Enemigos
+- Drowned
+- Cultists
+- Bonebound
+- Warden lineage
+
+## Contenido mínimo
+- 5 áreas
+- 2 minibosses
+- 1 boss final
+- 1 shrine o interactuable memorable por área
+- equipo básico
+- level up persistente
+- objetivo final con cierre claro
+
+---
+
+# 7. Métricas de éxito
+
+## Métricas cualitativas
+- el juego deja de sentirse placeholder,
+- el hub deja de parecer menú transitorio,
+- Keys se percibe como campaña completa,
+- Adventure se percibe como mini-ARPG real,
+- ambos juegos se sienten del mismo universo.
+
+## Métricas de UX
+- el jugador entiende los objetivos sin fricción excesiva,
+- el feedback de acciones clave es fuerte,
+- el progreso es claro,
+- las opciones son utilizables y persistentes.
+
+## Métricas técnicas
+- guardado estable,
+- bajo nivel de regresiones en flujos críticos,
+- arquitectura más modular,
+- tests de progreso y gameplay ampliados.
+
+---
+
+# 8. Backlog técnico
+
+## 8.1 Backlog por prioridad
+
+### P0 — Bloqueantes estratégicos
+- cerrar identidad del producto
+- cerrar estructura de saves compartidos
+- cerrar settings compartidos
+- cerrar pipeline de assets
+- cerrar pipeline de preload
+- definir estructura de tilemaps / datos externos
+- definir UI system
+
+### P1 — Producción crítica
+- terminar `Keys Definitive`
+- crear art/audio pipeline operativo
+- implementar codex/logros básicos
+- refactorizar `AdventureGameScene`
+- crear persistencia de `Adventure`
+
+### P2 — Calidad premium
+- secretos
+- rankings
+- stats
+- accesibilidad mejorada
+- transiciones premium
+- galería/codex ampliado
+- achievements mejor trabajados
+
+### P3 — Expansión futura
+- contenido extra
+- challenge modes
+- speedrun tools
+- export/import save
+- nuevas campañas
+
+---
+
+## 8.2 Backlog por módulo
+
+# Módulo A — Core Platform
+
+### Tareas
+- [ ] crear `AssetManifest.ts`
+- [ ] crear `AudioCatalog.ts`
+- [ ] crear `ProfileSaveSystem.ts`
+- [ ] crear `SettingsStore.ts`
+- [ ] crear `CodexStore.ts`
+- [ ] crear `AchievementsStore.ts`
+- [ ] crear `StatsStore.ts`
+- [ ] crear `NarrativeTextBank.ts`
+- [ ] versionar schema de save
+- [ ] definir estrategia de migración
+- [ ] centralizar acceso a localStorage
+- [ ] agregar utilidades de saneamiento
+
+### Archivos objetivo
+- `src/game/core/AssetManifest.ts`
+- `src/game/core/AudioCatalog.ts`
+- `src/game/core/ProfileSaveSystem.ts`
+- `src/game/core/SettingsStore.ts`
+- `src/game/core/CodexStore.ts`
+- `src/game/core/AchievementsStore.ts`
+- `src/game/core/StatsStore.ts`
+- `src/game/core/NarrativeTextBank.ts`
+- `src/game/core/gameServices.ts`
+
+---
+
+# Módulo B — Loader & Preload
+
+### Tareas
+- [ ] rediseñar `PreloadScene.ts`
+- [ ] cargar imágenes reales
+- [ ] cargar atlas
+- [ ] cargar tilemaps
+- [ ] cargar audio
+- [ ] agregar barra de progreso premium
+- [ ] fallback controlado si faltan assets
+- [ ] desacoplar dependencia principal de generated textures
+
+### Archivos objetivo
+- `src/game/scenes/PreloadScene.ts`
+- `src/game/core/generatedTextures.ts`
+
+---
+
+# Módulo C — UI System
+
+### Tareas
+- [ ] definir componentes UI
+- [ ] unificar estilo de botones
+- [ ] unificar paneles
+- [ ] unificar prompts
+- [ ] unificar feedback banners
+- [ ] crear menú de settings
+- [ ] crear pantalla de perfil/save slot
+- [ ] crear panel codex/achievements
+- [ ] revisar navegación por teclado
+
+### Archivos objetivo
+- `src/game/ui/MenuButton.ts`
+- `src/game/scenes/MainMenuScene.ts`
+- `src/game/scenes/KeysMenuScene.ts`
+- `src/game/scenes/AdventureMenuScene.ts`
+- `src/game/scenes/LevelSelectScene.ts`
+- `src/game/scenes/PauseScene.ts`
+- `src/game/scenes/UIScene.ts`
+
+---
+
+# Módulo D — Keys Campaign
+
+### Tareas
+- [ ] redefinir capítulos
+- [ ] migrar niveles a formato authoring real
+- [ ] integrar tilemaps
+- [ ] rediseñar hazards
+- [ ] agregar secretos
+- [ ] agregar collectibles
+- [ ] mejorar checkpoint/door feedback
+- [ ] reequilibrar dificultad
+- [ ] rediseñar sistema de vidas/dificultad
+- [ ] agregar rankings
+- [ ] integrar codex/reliquias
+
+### Archivos objetivo
+- `src/game/levels/levelDefinitions.ts`
+- `src/game/scenes/GameScene.ts`
+- `src/game/systems/InteractionSystem.ts`
+- `src/game/systems/CollisionSystem.ts`
+- `src/game/systems/CameraSystem.ts`
+- `src/game/core/keysSession.ts`
+- `src/game/entities/*`
+
+---
+
+# Módulo E — Adventure Refactor
+
+### Tareas
+- [ ] auditar responsabilidades de `AdventureGameScene.ts`
+- [ ] extraer combate
+- [ ] extraer stats
+- [ ] extraer IA
+- [ ] extraer proyectiles
+- [ ] extraer objetivos
+- [ ] extraer persistencia
+- [ ] extraer presenter HUD
+- [ ] convertir world layout en áreas
+- [ ] desacoplar data por áreas, clases, enemigos y rewards
+
+### Archivos objetivo
+- `src/game/scenes/AdventureGameScene.ts`
+- `src/game/adventure/adventureData.ts`
+- `src/game/adventure/types.ts`
+- nuevos archivos en `src/game/systems/`
+- nuevos archivos en `src/game/adventure/`
+
+---
+
+# Módulo F — Adventure Content
+
+### Tareas
+- [ ] crear 5 macroáreas
+- [ ] crear 3–4 familias de enemigos
+- [ ] crear minibosses
+- [ ] crear boss final
+- [ ] crear itemización mínima
+- [ ] crear panel level up
+- [ ] crear flujo de victoria/derrota robusto
+- [ ] persistir estado de áreas y progreso
+
+### Archivos objetivo
+- `src/game/adventure/areas/*.ts`
+- `src/game/adventure/classes/*.ts`
+- `src/game/adventure/enemies/*.ts`
+- `src/game/adventure/loot/*.ts`
+- `src/game/scenes/AdventureGameScene.ts`
+- `src/game/scenes/AdventureMenuScene.ts`
+
+---
+
+# Módulo G — Audio
+
+### Tareas
+- [ ] ampliar `AudioSystem.ts`
+- [ ] integrar master/music/sfx sliders
+- [ ] enlazar eventos a sonidos
+- [ ] crear estados musicales
+- [ ] integrar audio del hub
+- [ ] integrar audio de Keys
+- [ ] integrar audio de Adventure
+- [ ] persistir preferencias
+
+### Archivos objetivo
+- `src/game/systems/AudioSystem.ts`
+- `src/game/core/AudioCatalog.ts`
+- `public/assets/audio/**`
+
+---
+
+# Módulo H — QA & Telemetry
+
+### Tareas
+- [ ] ampliar unit tests
+- [ ] ampliar E2E de gameplay
+- [ ] testear persistencia
+- [ ] testear flows críticos
+- [ ] registrar deaths, retries, tiempos y secretos
+- [ ] validar migración de saves
+
+### Archivos objetivo
+- `tests/e2e/app.spec.ts`
+- nuevos tests unitarios en `src/game/**/__tests__` o estructura equivalente
+- `src/game/core/StatsStore.ts`
+
+---
+
+# 9. Backlog por sprint
+
+## Sprint 0 — Product Lock
+### Objetivo
+Congelar visión y estructura base.
+
+### Tareas
+- [ ] PRD aprobado
+- [ ] naming definitivo o temporal firme
+- [ ] pilares creativos cerrados
+- [ ] estructura de saves/settings aprobada
+- [ ] estructura de assets aprobada
+
+### Salida
+Documento rector estable.
+
+---
+
+## Sprint 1 — Shared Foundation
+### Objetivo
+Instalar la base común.
+
+### Tareas
+- [ ] AssetManifest
+- [ ] SettingsStore
+- [ ] ProfileSaveSystem
+- [ ] AudioCatalog
+- [ ] Preload real base
+- [ ] UI system base
+
+### Salida
+La plataforma ya soporta contenido real.
+
+---
+
+## Sprint 2 — Keys Final Quality Slice
+### Objetivo
+Tener 1 capítulo de Keys con calidad objetivo.
+
+### Tareas
+- [ ] tilemap real
+- [ ] assets reales
+- [ ] SFX integrados
+- [ ] feedback visual mejorado
+- [ ] dificultad validada
+- [ ] HUD consistente
+
+### Salida
+Slice demostrable de calidad final.
+
+---
+
+## Sprint 3 — Keys Complete
+### Objetivo
+Terminar Keys Definitive.
+
+### Tareas
+- [ ] 4 capítulos
+- [ ] secretos
+- [ ] rankings
+- [ ] codex/reliquias
+- [ ] difficulties
+- [ ] tests principales
+
+### Salida
+Primer juego cerrado.
+
+---
+
+## Sprint 4 — Adventure Structural Refactor
+### Objetivo
+Desarmar el monolito de Adventure.
+
+### Tareas
+- [ ] separar systems
+- [ ] separar data
+- [ ] definir áreas
+- [ ] persistence base
+- [ ] HUD presenter
+
+### Salida
+Adventure listo para crecer bien.
+
+---
+
+## Sprint 5 — Adventure Vertical Slice
+### Objetivo
+1 macroárea con calidad objetivo.
+
+### Tareas
+- [ ] clase refinada
+- [ ] enemigos refinados
+- [ ] loot básico
+- [ ] level up UX
+- [ ] miniboss
+- [ ] persistencia funcional
+
+### Salida
+Slice real de Adventure Reborn.
+
+---
+
+## Sprint 6 — Adventure Complete
+### Objetivo
+Cerrar la segunda campaña.
+
+### Tareas
+- [ ] 5 áreas
+- [ ] boss final
+- [ ] progreso completo
+- [ ] victory flow
+- [ ] codex/logros vinculados
+
+### Salida
+Segunda experiencia cerrada.
+
+---
+
+## Sprint 7 — Premium Platform
+### Objetivo
+Elevar el hub.
+
+### Tareas
+- [ ] save slots UI
+- [ ] codex UI
+- [ ] achievements UI
+- [ ] stats UI
+- [ ] transición premium
+- [ ] polish de menú
+
+### Salida
+La plataforma adquiere valor propio.
+
+---
+
+# 10. Checklist de implementación por carpeta
+
+## `/src/game/core`
+- [ ] AssetManifest.ts
+- [ ] AudioCatalog.ts
+- [ ] ProfileSaveSystem.ts
+- [ ] SettingsStore.ts
+- [ ] CodexStore.ts
+- [ ] AchievementsStore.ts
+- [ ] StatsStore.ts
+- [ ] NarrativeTextBank.ts
+- [ ] actualización de gameServices.ts
+
+## `/src/game/scenes`
+- [ ] PreloadScene.ts
+- [ ] MainMenuScene.ts
+- [ ] KeysMenuScene.ts
+- [ ] LevelSelectScene.ts
+- [ ] GameScene.ts
+- [ ] UIScene.ts
+- [ ] PauseScene.ts
+- [ ] AdventureMenuScene.ts
+- [ ] AdventureGameScene.ts
+
+## `/src/game/systems`
+- [ ] AudioSystem.ts
+- [ ] CameraSystem.ts
+- [ ] CollisionSystem.ts
+- [ ] InteractionSystem.ts
+- [ ] CombatSystem.ts
+- [ ] StatsSystem.ts
+- [ ] EnemyAISystem.ts
+- [ ] ProjectileSystem.ts
+- [ ] LootSystem.ts
+- [ ] ObjectiveSystem.ts
+
+## `/src/game/adventure`
+- [ ] separar classes
+- [ ] separar enemies
+- [ ] separar areas
+- [ ] separar loot
+- [ ] separar formulas
+- [ ] types.ts más granular
+
+## `/src/game/levels`
+- [ ] definir ruta de migración desde levelDefinitions.ts
+- [ ] separar chapters
+- [ ] separar metadata
+- [ ] integrar tilemaps o JSON authoring
+
+## `/public/assets/images`
+- [ ] ui/
+- [ ] characters/
+- [ ] enemies/
+- [ ] props/
+- [ ] tilesets/
+- [ ] backgrounds/
+- [ ] fx/
+
+## `/public/assets/audio`
+- [ ] music/
+- [ ] sfx/ui/
+- [ ] sfx/keys/
+- [ ] sfx/adventure/
+- [ ] ambient/
+
+## `/public/assets/tilemaps`
+- [ ] keys/
+- [ ] adventure/
+- [ ] shared/
+
+## `/tests`
+- [ ] unit/
+- [ ] e2e/
+- [ ] fixtures/
+- [ ] save-migration/
+- [ ] gameplay/
+
+---
+
+# 11. Prompts operativos para Copilot / GPT-5.4
+
+## 11.1 Prompt — Core Platform
+
+Actúa como arquitecto senior de juegos 2D en Phaser con TypeScript.  
+Necesito diseñar e implementar la capa compartida de plataforma para `JustPlay`.
+
+Objetivo:
+- crear una base común para perfiles, guardado, settings, codex, logros y estadísticas,
+- mantener compatibilidad con el proyecto existente,
+- usar una arquitectura simple, modular y mantenible,
+- evitar sobreingeniería.
+
+Entrega:
+1. propuesta de arquitectura,
+2. tipos TypeScript,
+3. interfaces,
+4. clases o módulos sugeridos,
+5. estrategia de versionado y migración,
+6. plan de implementación por archivos,
+7. código inicial de scaffolding.
+
+Restricciones:
+- stack Phaser + TypeScript + Vite,
+- persistencia local,
+- no usar backend,
+- priorizar claridad y escalabilidad razonable.
+
+---
+
+## 11.2 Prompt — Preload & Asset Pipeline
+
+Actúa como especialista en pipeline de assets para Phaser.  
+Necesito reemplazar el preload placeholder de `JustPlay` por un preload real que soporte imágenes, atlas, audio y tilemaps.
+
+Objetivo:
+- diseñar `AssetManifest`,
+- rediseñar `PreloadScene`,
+- cargar assets por dominio,
+- permitir fallbacks controlados,
+- preparar la integración con `Keys` y `Adventure`.
+
+Entrega:
+1. estructura sugerida de carpetas,
+2. esquema del manifest,
+3. implementación TypeScript de ejemplo,
+4. integración con `PreloadScene`,
+5. estrategia de errores y degradación.
+
+Restricciones:
+- mantener el proyecto actual estable,
+- permitir crecimiento futuro,
+- no romper el flujo Boot -> Preload -> Menu.
+
+---
+
+## 11.3 Prompt — UI System
+
+Actúa como diseñador técnico de UI para juegos Phaser.  
+Necesito crear un sistema de UI coherente para `JustPlay`.
+
+Objetivo:
+- unificar menús, HUD, pausa, settings, notificaciones y prompts,
+- crear consistencia visual y de comportamiento,
+- separar presentación y lógica donde convenga.
+
+Entrega:
+1. mapa de componentes UI,
+2. jerarquía de escenas/paneles,
+3. estrategia de reutilización,
+4. cambios concretos por archivo,
+5. implementación base de componentes reutilizables.
+
+Restricciones:
+- UI sobria, dark fantasy elegante,
+- no sobrecargar con animaciones innecesarias,
+- navegación clara con teclado.
+
+---
+
+## 11.4 Prompt — Keys Definitive
+
+Actúa como lead designer y gameplay engineer para juegos de plataformas y puzzle-action 2D.  
+Necesito transformar el modo `Keys` de `JustPlay` en una campaña terminada llamada temporalmente `Keys Definitive`.
+
+Objetivo:
+- reorganizar 12 niveles en 4 capítulos,
+- mejorar hazards, pacing y game feel,
+- introducir secretos y meta-progresión ligera,
+- preparar migración desde datos hardcodeados a authoring real.
+
+Entrega:
+1. propuesta de campaña completa,
+2. rediseño de capítulos,
+3. nuevas mecánicas priorizadas,
+4. plan técnico por archivo,
+5. criterios de aceptación por capítulo,
+6. backlog implementable.
+
+Restricciones:
+- preservar lo mejor del gameplay actual,
+- no inflar el alcance,
+- priorizar legibilidad y feedback.
+
+---
+
+## 11.5 Prompt — Adventure Refactor
+
+Actúa como arquitecto y systems designer especializado en action RPG 2D.  
+Necesito refactorizar `AdventureGameScene.ts` de `JustPlay`, separando la lógica en sistemas modulares y preparando una reconstrucción del modo `Adventure`.
+
+Objetivo:
+- auditar responsabilidades actuales,
+- proponer nueva arquitectura,
+- separar combate, IA, stats, loot, objetivos y persistencia,
+- hacer que el modo deje de depender de una escena monolítica.
+
+Entrega:
+1. diagnóstico del monolito actual,
+2. propuesta de módulos,
+3. contratos/interfaces,
+4. orden seguro de refactor,
+5. ejemplos de scaffolding TypeScript,
+6. estrategia de migración paso a paso.
+
+Restricciones:
+- no reescribir todo desde cero si no es necesario,
+- conservar compatibilidad incremental,
+- mantener Phaser como orquestador principal.
+
+---
+
+## 11.6 Prompt — Adventure Content
+
+Actúa como diseñador de contenido para un mini-ARPG top-down oscuro.  
+Necesito reconstruir el modo `Adventure` de `JustPlay` como una campaña compacta con 5 áreas, 2 clases, enemigos con familias claras, minibosses, boss final y progresión persistente.
+
+Objetivo:
+- diseñar macroáreas memorables,
+- diferenciar Warrior y Sorcerer,
+- crear familias de enemigos,
+- introducir itemización mínima y progression loop claro.
+
+Entrega:
+1. estructura completa de la campaña,
+2. diseño por áreas,
+3. familias de enemigos,
+4. bosses,
+5. equipo y recompensas,
+6. flujo de progresión,
+7. backlog priorizado.
+
+Restricciones:
+- no convertirlo en ARPG gigante,
+- priorizar densidad y calidad,
+- mantener coherencia con el universo de JustPlay.
+
+---
+
+## 11.7 Prompt — Audio Integration
+
+Actúa como audio technical designer para juegos Phaser.  
+Necesito diseñar e integrar el sistema de audio de `JustPlay`.
+
+Objetivo:
+- convertir el audio actual en una capa funcional y expresiva,
+- mapear eventos de gameplay a SFX,
+- gestionar música por estados,
+- persistir settings de audio.
+
+Entrega:
+1. taxonomía de sonidos,
+2. catálogo sugerido,
+3. diseño del AudioCatalog,
+4. integración con AudioSystem,
+5. estrategia para volúmenes y mute,
+6. hooks/eventos para Keys y Adventure.
+
+Restricciones:
+- implementación simple,
+- clara,
+- extensible,
+- sin middleware externo complejo.
+
+---
+
+## 11.8 Prompt — QA y Telemetría
+
+Actúa como QA lead para un juego 2D en Phaser.  
+Necesito ampliar la cobertura de pruebas y la telemetría local de `JustPlay`.
+
+Objetivo:
+- cubrir progreso, persistencia, gameplay crítico y settings,
+- identificar regresiones importantes,
+- obtener métricas útiles para balancear.
+
+Entrega:
+1. matriz de riesgos,
+2. lista priorizada de tests unitarios,
+3. lista priorizada de tests E2E,
+4. eventos de telemetría local,
+5. plan de implementación progresiva.
+
+Restricciones:
+- evitar tests frágiles,
+- concentrarse en flujos críticos,
+- aprovechar el stack actual de Vitest y Playwright.
+
+---
+
+# 12. Definition of Done
+
+## Plataforma
+- [ ] perfiles y settings funcionando
+- [ ] preload real funcionando
+- [ ] hub premium entendible
+- [ ] progreso global visible
+
+## Keys
+- [ ] campaña terminable
+- [ ] feedback fuerte
+- [ ] contenido con identidad
+- [ ] dificultad razonable
+- [ ] persistencia y resultados claros
+
+## Adventure
+- [ ] arquitectura modular
+- [ ] campaña compacta completa
+- [ ] clases distintas
+- [ ] enemigos con identidad
+- [ ] progresión persistente
+
+## Técnico
+- [ ] tests ampliados
+- [ ] saves robustos
+- [ ] contenido desacoplado
+- [ ] audio integrado
+- [ ] assets reales integrados
+
+---
+
+# 13. Orden recomendado de ejecución
+
+1. PRD cerrado
+2. Core Platform
+3. Preload & Asset Pipeline
+4. UI System
+5. Keys Final Quality Slice
+6. Keys Complete
+7. Adventure Refactor
+8. Adventure Vertical Slice
+9. Adventure Complete
+10. Premium Platform + Polish
+11. QA final y release candidate
+
+---
+
+# 14. Estado real del repo contra este PRD
+
+## 14.1 Base ya implementada
+
+- [x] existe una capa compartida real en `src/game/core/`
+- [x] existen `AssetManifest.ts`, `AudioCatalog.ts`, `ProfileSaveSystem.ts`, `SettingsStore.ts`, `CodexStore.ts`, `AchievementsStore.ts`, `StatsStore.ts` y `NarrativeTextBank.ts`
+- [x] `gameServices.ts` ya centraliza servicios compartidos
+- [x] `PreloadScene.ts` ya tiene preload visual base y consume `AssetManifest`
+- [x] el hub y los menus ya usan narrativa compartida, codex, stats y achievements
+- [x] la persistencia ya migra progreso/audio legacy a un snapshot de plataforma con perfiles
+- [x] ya existe test de migracion de save y smoke tests E2E del hub
+- [x] `JP-001` a `JP-010` ya quedaron ejecutados sobre perfiles, settings, UI base, preload, resultados de `Keys`, feedback audiovisual y persistencia de `Adventure`
+- [x] `Keys` ya consume authoring real para los capitulos 1, 2 y 3 (`stages 1-12`) desde `public/assets/tilemaps/keys/chapter-1/`, `public/assets/tilemaps/keys/chapter-2/` y `public/assets/tilemaps/keys/chapter-3/`
+- [x] `GameScene.ts` ya sigue consumiendo `LevelDefinition`, pero ahora puede renderizar backdrop authored desde tilemaps sin mezclar parseo Tiled en el runtime principal
+- [x] `KeysMenuScene.ts`, `LevelSelectScene.ts` y `KeysChapterResultsScene.ts` ya presentan la campana authored completa con resultados ricos, ranking visible y cierre final de campana
+- [x] `AudioCatalog.ts` ya esta conectado a un banco minimo real de audio externo en `public/assets/audio/` y `PreloadScene.ts` ya lo resuelve como dominio real del manifest
+- [x] `Keys` ya tiene cobertura ampliada para campaign completo, chapter results y disponibilidad real de audio en preload/cache
+
+## 14.2 Gaps principales detectados
+
+- [ ] `AdventureGameScene.ts` sigue parcialmente monolitico y necesita seguir expulsando systems y data
+- [ ] la UI visible de codex, achievements y stats ya existe, pero todavia falta mas profundidad de navegacion y polish de plataforma
+- [ ] faltan pruebas de gameplay mas profundas para `Adventure`, mas alla del smoke flow y del resume basico
+- [ ] todavia no existe un banco final de assets premium para cerrar percepcion audiovisual del producto
+
+## 14.3 Lectura ejecutiva del estado
+
+El proyecto ya salio de la fase de prototipo puro en la capa de plataforma y `Keys` ya tiene la campana completa authored con audio externo y cierre de campana verificable, pero todavia no cruza a producto final porque el polish audiovisual premium, el polish de plataforma y el refactor estructural de `Adventure` siguen abiertos.
+
+La prioridad correcta ya no es crear mas scaffolding base, sino cerrar integracion, contenido real y arquitectura modular donde todavia hay deuda.
+
+---
+
+# 15. Plan inmediato recomendado desde el estado actual del repo
+
+## 15.1 Fase 1 - cerrar Shared Foundation ya iniciada
+
+- conectar UI real para perfiles, settings, codex y achievements
+- terminar la integracion de `SettingsStore` y `ProfileSaveSystem` en todas las escenas relevantes
+- definir contratos estables para save slot activo, resumen de progreso y banners de guardado
+
+## 15.2 Fase 2 - convertir preload/manifest en pipeline real
+
+- poblar `JUSTPLAY_ASSET_MANIFEST` con imagenes, audio y tilemaps reales
+- desacoplar gradualmente el proyecto de `generatedTextures.ts`
+- agregar fallbacks claros por dominio de asset para no romper `Boot -> Preload -> Menu`
+
+## 15.3 Fase 3 - cerrar un vertical slice final de Keys
+
+- mantener `Keys` como primera campana cerrada
+- consolidar la campana authored completa (`stages 1-12`) como slice curado y estable
+- cerrar banco audiovisual premium y payoff final para que la campana deje de depender de assets provisionales
+- mantener pruebas de gameplay y cierre de chapter results como bar minimo ya alcanzado
+
+## 15.4 Fase 4 - recien despues atacar Adventure Refactor
+
+- extraer primero combate, proyectiles, stats, objetivos y persistencia
+- separar data de areas, clases y enemigos
+- dejar `AdventureGameScene.ts` como orquestador y no como contenedor de toda la logica
+
+## 15.5 Orden operativo concreto
+
+1. Save slots + settings UI
+2. Asset manifest real + preload real
+3. Keys quality slice con assets, feedback y persistencia
+4. Refactor estructural de `Adventure`
+5. Premium platform + QA ampliado
+
+## 15.6 Criterio para no desordenar el roadmap
+
+Si una tarea no mejora plataforma compartida, `Keys` o modularidad de `Adventure`, no debe entrar antes del vertical slice final de `Keys`.
+
+---
+
+# 16. Plan de ejecucion detallado
+
+## 16.1 Fase 1 - Shared Foundation operativa
+
+Objetivo:
+Cerrar la capa compartida ya creada y volverla visible para el jugador en la UI real.
+
+Archivos foco:
+- `src/game/core/ProfileSaveSystem.ts`
+- `src/game/core/SettingsStore.ts`
+- `src/game/core/CodexStore.ts`
+- `src/game/core/AchievementsStore.ts`
+- `src/game/core/StatsStore.ts`
+- `src/game/scenes/MainMenuScene.ts`
+- `src/game/scenes/PauseScene.ts`
+- `src/game/ui/MenuButton.ts`
+
+Entregables:
+- selector real de perfil activo
+- panel real de settings con audio y opciones persistentes
+- resumen visible de codex, achievements y stats basicas
+- patron UI reutilizable para paneles y listas
+
+Dependencias:
+- `gameServices.ts` como punto unico de acceso
+- contratos estables para snapshot de perfil y settings
+
+Definition of Exit:
+- el usuario puede cambiar de perfil sin romper progreso
+- el usuario puede modificar settings y ver persistencia tras reinicio
+- el hub comunica estado de perfil, progreso y coleccionables sin texto placeholder
+
+## 16.2 Fase 2 - Asset pipeline real
+
+Objetivo:
+Pasar de generated textures y placeholders a un preload con contenido externo real y degradacion controlada.
+
+Archivos foco:
+- `src/game/core/AssetManifest.ts`
+- `src/game/core/generatedTextures.ts`
+- `src/game/scenes/PreloadScene.ts`
+- `public/assets/images/**`
+- `public/assets/audio/**`
+- `public/assets/tilemaps/**`
+
+Entregables:
+- manifest con imagenes, audio y tilemaps reales
+- convencion de keys por dominio
+- preload con errores tolerables por asset opcional
+- estrategia de fallback cuando falte arte final
+
+Dependencias:
+- estructura definitiva minima de carpetas en `public/assets/`
+- nombres de keys consistentes con escenas y systems
+
+Definition of Exit:
+- `PreloadScene` deja cargados assets externos reales
+- el flujo `Boot -> Preload -> MainMenu` sigue estable
+- la mayor parte de la UI deja de depender de generated textures
+
+## 16.3 Fase 3 - Keys final quality slice
+
+Objetivo:
+Tomar `Keys` como primera campana cerrable y usarla como referencia de calidad final del producto.
+
+Archivos foco:
+- `src/game/levels/levelDefinitions.ts`
+- `src/game/scenes/GameScene.ts`
+- `src/game/scenes/KeysMenuScene.ts`
+- `src/game/scenes/LevelSelectScene.ts`
+- `src/game/systems/InteractionSystem.ts`
+- `src/game/systems/CollisionSystem.ts`
+- `src/game/core/keysSession.ts`
+
+Entregables:
+- un capitulo llevado a calidad objetivo
+- mejor feedback de checkpoint, puerta, daño y cierre de nivel
+- persistencia de resultados mas rica por nivel
+- base para secretos, collectibles y ranking
+
+Dependencias:
+- manifest funcional para audio e imagenes
+- save compartido listo para registrar resultados ampliados
+
+Definition of Exit:
+- existe al menos un capitulo con arte/audio/pacing coherente
+- el loop de vida, retry y completado comunica resultados claros
+- el jugador percibe `Keys` como slice final y no solo como prototipo largo
+
+## 16.4 Fase 4 - Adventure structural refactor
+
+Objetivo:
+Reducir el riesgo del monolito actual antes de expandir contenido.
+
+Archivos foco:
+- `src/game/scenes/AdventureGameScene.ts`
+- `src/game/adventure/adventureData.ts`
+- `src/game/adventure/types.ts`
+- nuevos archivos en `src/game/systems/`
+- nuevos archivos en `src/game/adventure/`
+
+Entregables:
+- extraccion inicial de combate, proyectiles, stats, objetivos y persistencia
+- datos desacoplados por areas, clases y enemigos
+- escena principal reducida a orquestacion
+
+Dependencias:
+- contratos claros para estado del jugador y eventos de combate
+- decision minima sobre formato de area y progreso persistente
+
+Definition of Exit:
+- `AdventureGameScene.ts` pierde responsabilidad directa sobre subsistemas clave
+- el progreso de `Adventure` puede persistirse y reanudarse de forma controlada
+- agregar una nueva clase, enemigo o area deja de requerir tocar toda la escena
+
+## 16.5 Fase 5 - Premium platform y QA
+
+Objetivo:
+Cerrar percepcion de producto y reducir regresiones antes del tramo final.
+
+Archivos foco:
+- `src/game/scenes/MainMenuScene.ts`
+- `src/game/scenes/PauseScene.ts`
+- `src/game/scenes/UIScene.ts`
+- `tests/e2e/app.spec.ts`
+- `src/game/core/ProfileSaveSystem.test.ts`
+- nuevos tests en `src/game/**`
+
+Entregables:
+- save slots UI completos
+- codex y achievements visibles
+- smoke tests ampliados
+- pruebas sobre migracion, settings, progreso y rutas criticas
+
+Dependencias:
+- Fase 1 estable
+- Fase 2 estable
+- al menos un slice final de `Keys`
+
+Definition of Exit:
+- el hub se siente plataforma y no menu transitorio
+- los flujos criticos tienen cobertura minima automatizada
+- el proyecto puede iterar sin romper saves ni progreso base
+
+---
+
+# 17. Backlog de arranque recomendado
+
+## 17.1 Primer bloque ya ejecutado
+
+- [x] `JP-001`: crear panel o escena de perfil que use `profileSaveSystem.listProfiles()` y `setActiveProfile()`; archivos objetivo: `src/game/scenes/MainMenuScene.ts`, `src/game/ui/*`
+- [x] `JP-002`: crear panel de settings persistente para `masterVolume`, `musicVolume`, `sfxVolume`, `audioMuted`, `reduceScreenShake`; archivos objetivo: `src/game/scenes/PauseScene.ts`, `src/game/core/SettingsStore.ts`
+- [x] `JP-003`: formalizar componentes UI base para panel, boton secundario, fila de dato y banner; archivos objetivo: `src/game/ui/MenuButton.ts`, nuevos archivos en `src/game/ui/`
+- [x] `JP-004`: poblar `JUSTPLAY_ASSET_MANIFEST` con primer lote de assets reales y marcar opcionales vs requeridos; archivo objetivo: `src/game/core/AssetManifest.ts`
+- [x] `JP-005`: extender `PreloadScene.ts` para mostrar estado por dominio y errores degradables; archivo objetivo: `src/game/scenes/PreloadScene.ts`
+- [x] `JP-006`: definir formato de metadata ampliada para resultados de `Keys`; archivos objetivo: `src/game/core/ProfileSaveSystem.ts`, `src/game/systems/SaveSystem.ts`
+- [x] `JP-007`: integrar feedback audiovisual de `Keys` con `AudioCatalog.ts` y `AudioSystem.ts`; archivos objetivo: `src/game/core/AudioCatalog.ts`, `src/game/systems/AudioSystem.ts`, `src/game/scenes/GameScene.ts`
+- [x] `JP-008`: separar primer subsistema de `Adventure` sin reescribir todo; recomendacion: proyectiles o combate; archivo origen: `src/game/scenes/AdventureGameScene.ts`
+- [x] `JP-009`: modelar progreso persistente de `Adventure` y punto de reanudacion; archivos objetivo: `src/game/core/ProfileSaveSystem.ts`, `src/game/scenes/AdventureGameScene.ts`
+- [x] `JP-010`: ampliar E2E para validar navegacion, cambio de perfil, settings y vuelta al hub; archivo objetivo: `tests/e2e/app.spec.ts`
+
+## 17.2 Segundo bloque ya ejecutado y ampliado
+
+- [x] `JP-011`: cerrar authoring real del capitulo 1 de `Keys` con contrato Tiled JSON, capas fijas y tilemaps en `public/assets/tilemaps/keys/chapter-1/`; archivos objetivo: `src/game/levels/*`, `public/assets/tilemaps/keys/chapter-1/*`
+- [x] `JP-012`: integrar runtime hibrido para que `stages 1-4` salgan del authoring real y `stages 5-12` sigan temporalmente en legacy sin romper `GameScene.ts`; archivos objetivo: `src/game/levels/levelDefinitions.ts`, `src/game/scenes/GameScene.ts`, `src/game/core/AssetManifest.ts`
+- [x] `JP-013`: cerrar UX de capitulo y resultados por stage en menus/select para que el capitulo 1 se perciba como slice curado; archivos objetivo: `src/game/scenes/KeysMenuScene.ts`, `src/game/scenes/LevelSelectScene.ts`, `src/game/core/keysSession.ts`
+- [x] `JP-014`: ampliar pruebas unitarias e E2E del capitulo 1 authored, incluyendo parser Tiled, catalogo mixto y persistencia visible de resultados; archivos objetivo: `src/game/levels/*.test.ts`, `tests/e2e/app.spec.ts`
+- [x] extension natural: migrar tambien `stages 5-8` a `chapter-2`, cerrar resultados de `chapter-2` y dejar el handoff a `stage 9`
+
+## 17.3 Tercer bloque ya ejecutado
+
+- [x] `JP-015`: migrar `stages 9-12` al ultimo capitulo authored de `Keys` para cerrar toda la campana fuera de `legacyLevelDefinitions.ts`; archivos objetivo: `src/game/levels/*`, `public/assets/tilemaps/keys/chapter-3/*`
+
+## 17.4 Cuarto bloque ya ejecutado
+
+- [x] `JP-016`: conectar banco real de audio externo para `Keys` y reemplazar fallbacks sintetizados donde ya exista asset final; archivos objetivo: `src/game/core/AudioCatalog.ts`, `src/game/core/AssetManifest.ts`, `public/assets/audio/*`
+- [x] `JP-017`: ampliar pruebas de gameplay para campaign completo de `Keys` y payoff de chapter results; archivos objetivo: `tests/e2e/app.spec.ts`, `src/game/**.test.ts`
+
+## 17.5 Estado de `16.3 Fase 3`
+
+`Keys final quality slice` queda funcionalmente cerrado en authoring, resultados, descubrimientos, audio externo minimo y cobertura automatizada de campaign.
+
+## 17.6 Primer bloque ya ejecutado de `16.4 Fase 4`
+
+- [x] `JP-018`: extraer configuracion de campana, enemy stats y helpers puros de init, resume y persistencia para `Adventure`; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/adventure/adventureConfig.ts`, `src/game/adventure/adventureProgress.ts`, `src/game/adventure/adventureProgress.test.ts`
+- [x] `JP-019`: extraer formulas de damage, move speed, recalc de stats, level-up y upgrades del jugador a un modulo puro de `Adventure`; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/adventure/adventurePlayerState.ts`, `src/game/adventure/adventurePlayerState.test.ts`
+- [x] `JP-020`: extraer HUD, mensajes, prompts y construccion de objetivos de `Adventure` a un controlador dedicado mas funciones puras de presentacion; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/adventure/AdventureHud.ts`, `src/game/adventure/adventurePresentation.ts`, `src/game/adventure/adventurePresentation.test.ts`
+- [x] `JP-021`: extraer runtime de enemigos y decisiones base de encounter de `Adventure` a un sistema dedicado mas helpers puros de persecucion/ataque y validacion de strikes; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/systems/AdventureEnemySystem.ts`, `src/game/adventure/adventureEncounter.ts`, `src/game/adventure/adventureEncounter.test.ts`
+- [x] `JP-022`: extraer runtime de interacciones, pickups y activacion de obelisk de `Adventure` a un sistema dedicado mas reglas puras de prompt, consumo y outcome; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/systems/AdventureInteractableSystem.ts`, `src/game/adventure/adventureInteractable.ts`, `src/game/adventure/adventureInteractable.test.ts`
+- [x] `JP-023`: extraer input runtime, direccion de movimiento, gasto de atributos y helpers puros de flujo terminal/transicion para el ultimo adelgazamiento de `AdventureGameScene.ts`; archivos objetivo: `src/game/scenes/AdventureGameScene.ts`, `src/game/adventure/adventureInput.ts`, `src/game/adventure/adventureInputLogic.ts`, `src/game/adventure/adventureSceneFlow.ts`, tests asociados
+
+`Adventure structural refactor` queda funcionalmente cerrado: la configuracion de campana y la persistencia de progreso salieron del monolito, luego formulas de jugador, escalado y progreso, despues HUD y quest text, luego runtime de enemigos y encuentros, despues interacciones/pickups, y finalmente input y flujo terminal/transicion. `AdventureGameScene.ts` queda ya como capa de orquestacion razonable para seguir iterando contenido sin reabrir deuda estructural grande.
+
+## 17.7 Tickets que no deberian entrar todavia
+
+- expansion de contenido grande de `Adventure`
+- nuevas campanas o modos
+- challenge modes y herramientas de speedrun
+- polishing visual profundo antes de pipeline estable
+
+## 17.8 Primer bloque ejecutado de `16.5 Fase 5`
+
+- [x] `JP-024`: completar la gestion de save slots desde el hub con cambio de slot, title cycling curado, reset seguro del perfil activo y cobertura automatizada de persistencia; archivos objetivo: `src/game/scenes/MainMenuScene.ts`, `src/game/core/ProfileSaveSystem.ts`, `src/game/core/ProfileSaveSystem.test.ts`, `tests/e2e/app.spec.ts`
+- [x] `JP-025`: abrir settings persistentes desde el hub con overlay compartido, exponer `keyboardPrompts`, `highContrastHud` y `difficultyPreset`, y aplicar preferencias visibles al HUD runtime; archivos objetivo: `src/game/scenes/MainMenuScene.ts`, `src/game/scenes/PauseScene.ts`, `src/game/scenes/UIScene.ts`, `src/game/ui/SettingsPanel.ts`, `src/game/core/SettingsStore.ts`, `tests/e2e/app.spec.ts`
+
+`Premium platform y QA` queda ya casi cerrado a nivel funcional: el hub deja de ser selector simple y pasa a ofrecer administracion visible del slot activo, feedback en UI, snapshot compartido consistente al renombrar o resetear, y settings persistentes accesibles sin entrar a una run.
+
+---
+
+# 18. Riesgos, decisiones y supuestos operativos
+
+## 18.1 Riesgos tecnicos principales
+
+- si se integran assets reales sin convencion de keys, el preload se vuelve fragil rapido
+- si se expande `Adventure` antes del refactor, la deuda del monolito crece mas rapido que el valor producido
+- si `Keys` no cierra primero como quality slice, la plataforma pierde su referencia de calidad objetivo
+- si el save compartido sigue mezclando compatibilidad legacy con reglas nuevas sin contrato claro, la migracion se volvera costosa
+
+## 18.2 Decisiones que conviene cerrar pronto
+
+- si la UI de perfil vive en `MainMenuScene` o en una escena/panel dedicado
+- si `Keys` seguira con `levelDefinitions.ts` enriquecido temporalmente o migrara ya a JSON/tilemap authoring
+- cual sera el criterio minimo de persistencia en `Adventure`: area, clase, stats, inventario y objetivo activo
+- cuales assets son obligatorios para boot y cuales pueden degradarse
+
+## 18.3 Supuestos de trabajo para seguir avanzando
+
+- se mantiene `Phaser + TypeScript + Vite`
+- no habra backend ni dependencia online obligatoria
+- la persistencia principal seguira en localStorage con versionado
+- `Keys` sigue siendo el primer producto cerrable y `Adventure` el segundo frente de reconstruccion
+
+---
+
+# 19. Cierre ejecutivo
+
+La regla principal para todo el proyecto es esta:
+
+> No construir “más juego” antes de construir “mejor producto”.
+
+`JustPlay` ya tiene base suficiente para dejar de crecer como laboratorio y empezar a consolidarse como una experiencia curada.  
+La secuencia correcta es:
+
+- cerrar visión,
+- instalar pipeline,
+- terminar `Keys`,
+- rehacer `Adventure`,
+- elevar la plataforma.
+
+Ese orden reduce riesgo, acelera la percepción de calidad y evita volver a caer en un estado de expansión sin dirección.

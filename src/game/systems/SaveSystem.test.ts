@@ -32,6 +32,32 @@ describe('SaveSystem', () => {
     });
   });
 
+  it('stores best time, best deaths, best lives and last completion metadata per level', () => {
+    const storage = new MemoryStorage();
+    const saveSystem = new SaveSystem(storage, 6);
+
+    saveSystem.markLevelComplete('grim-porch', 1, {
+      elapsedMs: 48000,
+      deaths: 3,
+      livesRemaining: 2,
+      completedAt: '2026-03-17T00:00:00.000Z',
+    });
+
+    saveSystem.markLevelComplete('grim-porch', 1, {
+      elapsedMs: 42000,
+      deaths: 4,
+      livesRemaining: 4,
+      completedAt: '2026-03-18T00:00:00.000Z',
+    });
+
+    expect(saveSystem.getLevelResult('grim-porch')).toEqual({
+      bestTimeMs: 42000,
+      bestDeaths: 3,
+      bestLivesRemaining: 4,
+      lastCompletedAt: '2026-03-18T00:00:00.000Z',
+    });
+  });
+
   it('sanitizes malformed stored progress', () => {
     const storage = new MemoryStorage();
     storage.setItem(
@@ -48,5 +74,18 @@ describe('SaveSystem', () => {
       unlockedLevel: 6,
       completedLevelIds: ['bell-switch'],
     });
+  });
+
+  it('deduplicates collectible and secret discoveries inside the shared Keys progress', () => {
+    const storage = new MemoryStorage();
+    const saveSystem = new SaveSystem(storage, 6);
+
+    saveSystem.markCollectibleFound('grim-porch:collectible:lantern-relic');
+    saveSystem.markCollectibleFound('grim-porch:collectible:lantern-relic');
+    saveSystem.markSecretFound('grim-porch:secret:chimney-gap');
+    saveSystem.markSecretFound('grim-porch:secret:chimney-gap');
+
+    expect(saveSystem.getCollectibleIds()).toEqual(['grim-porch:collectible:lantern-relic']);
+    expect(saveSystem.getSecretIds()).toEqual(['grim-porch:secret:chimney-gap']);
   });
 });

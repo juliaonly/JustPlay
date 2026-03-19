@@ -117,6 +117,25 @@ export function createGeneratedTextures(scene: Phaser.Scene): void {
   graphics.generateTexture('key', 40, 36);
 
   graphics.clear();
+  graphics.fillStyle(0xd2b46e, 1);
+  graphics.fillCircle(18, 18, 14);
+  graphics.fillStyle(0xf6e7b1, 0.9);
+  graphics.fillPoints(
+    [
+      new Phaser.Geom.Point(18, 2),
+      new Phaser.Geom.Point(22, 14),
+      new Phaser.Geom.Point(34, 18),
+      new Phaser.Geom.Point(22, 22),
+      new Phaser.Geom.Point(18, 34),
+      new Phaser.Geom.Point(14, 22),
+      new Phaser.Geom.Point(2, 18),
+      new Phaser.Geom.Point(14, 14),
+    ],
+    true,
+  );
+  graphics.generateTexture('collectible', 36, 36);
+
+  graphics.clear();
   roundedCard(graphics, 40, 80, 0x5b4c7a, 0x221d31);
   graphics.fillStyle(0xc9b8ff, 0.5);
   graphics.fillRect(8, 14, 24, 52);

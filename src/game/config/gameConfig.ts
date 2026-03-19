@@ -4,10 +4,12 @@ import { AdventureGameScene } from '../scenes/AdventureGameScene';
 import { AdventureMenuScene } from '../scenes/AdventureMenuScene';
 import { BootScene } from '../scenes/BootScene';
 import { GameScene } from '../scenes/GameScene';
+import { KeysChapterResultsScene } from '../scenes/KeysChapterResultsScene';
 import { KeysMenuScene } from '../scenes/KeysMenuScene';
 import { LevelSelectScene } from '../scenes/LevelSelectScene';
 import { MainMenuScene } from '../scenes/MainMenuScene';
 import { PauseScene } from '../scenes/PauseScene';
+import { PlatformArchiveScene } from '../scenes/PlatformArchiveScene';
 import { PreloadScene } from '../scenes/PreloadScene';
 import { UIScene } from '../scenes/UIScene';
 
@@ -48,7 +50,9 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       BootScene,
       PreloadScene,
       MainMenuScene,
+      PlatformArchiveScene,
       KeysMenuScene,
+      KeysChapterResultsScene,
       LevelSelectScene,
       GameScene,
       UIScene,

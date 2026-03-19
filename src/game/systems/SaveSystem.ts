@@ -1,102 +1,172 @@
+import {
+  LEGACY_PROGRESS_STORAGE_KEY,
+  type ProfileSaveSystem,
+  ProfileSaveSystem as SharedProfileSaveSystem,
+  type StorageLike,
+} from '../core/ProfileSaveSystem';
+
+export type { StorageLike } from '../core/ProfileSaveSystem';
+
 export interface SaveData {
   unlockedLevel: number;
   completedLevelIds: string[];
 }
 
-export interface StorageLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem?(key: string): void;
+export interface LevelCompletionRecordInput {
+  elapsedMs?: number;
+  deaths?: number;
+  livesRemaining?: number;
+  completedAt?: string;
 }
 
-const STORAGE_KEY = 'justplay-progress-v1';
+export interface LevelResultRecord {
+  bestTimeMs: number | null;
+  bestDeaths: number | null;
+  bestLivesRemaining: number | null;
+  lastCompletedAt: string | null;
+}
 
-function createDefaultData(totalLevels: number): SaveData {
+const STORAGE_KEY = LEGACY_PROGRESS_STORAGE_KEY;
+
+function normalizeSaveData(unlockedLevel: number, completedLevelIds: string[]): SaveData {
   return {
-    unlockedLevel: Math.min(1, Math.max(1, totalLevels)),
-    completedLevelIds: [],
+    unlockedLevel,
+    completedLevelIds,
   };
 }
 
-function clampLevel(value: number, totalLevels: number): number {
-  const safeTotalLevels = Math.max(1, totalLevels);
-  const normalized = Number.isFinite(value) ? Math.trunc(value) : 1;
-  return Math.min(Math.max(1, normalized), safeTotalLevels);
-}
-
-function normalizeSaveData(raw: unknown, totalLevels: number): SaveData {
-  const fallback = createDefaultData(totalLevels);
-
-  if (!raw || typeof raw !== 'object') {
-    return fallback;
-  }
-
-  const candidate = raw as Partial<SaveData>;
-
-  return {
-    unlockedLevel: clampLevel(candidate.unlockedLevel ?? 1, totalLevels),
-    completedLevelIds: Array.isArray(candidate.completedLevelIds)
-      ? [...new Set(candidate.completedLevelIds.filter((value): value is string => typeof value === 'string'))]
-      : [],
-  };
+function sanitizeMetric(value: number | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : null;
 }
 
 export class SaveSystem {
-  constructor(
-    private readonly storage: StorageLike | null,
-    private readonly totalLevels: number,
-    private readonly storageKey = STORAGE_KEY,
-  ) {}
+  private readonly profileSaveSystem: ProfileSaveSystem;
+
+  constructor(source: StorageLike | null | ProfileSaveSystem, totalLevels: number, storageKey = STORAGE_KEY) {
+    this.profileSaveSystem =
+      source instanceof SharedProfileSaveSystem
+        ? source
+        : new SharedProfileSaveSystem(source, {
+            totalLevels,
+            legacyProgressKey: storageKey,
+          });
+  }
 
   read(): SaveData {
-    if (!this.storage) {
-      return createDefaultData(this.totalLevels);
-    }
+    const progress = this.profileSaveSystem.getActiveProfile().keys;
+    return normalizeSaveData(progress.unlockedLevel, progress.completedLevelIds);
+  }
 
-    const raw = this.storage.getItem(this.storageKey);
+  getCollectibleIds(): string[] {
+    return [...this.profileSaveSystem.getActiveProfile().keys.collectibleIds];
+  }
 
-    if (!raw) {
-      return createDefaultData(this.totalLevels);
-    }
-
-    try {
-      return normalizeSaveData(JSON.parse(raw), this.totalLevels);
-    } catch {
-      return createDefaultData(this.totalLevels);
-    }
+  getSecretIds(): string[] {
+    return [...this.profileSaveSystem.getActiveProfile().keys.secretIds];
   }
 
   write(data: SaveData): SaveData {
-    const normalized = normalizeSaveData(data, this.totalLevels);
+    const progress = this.profileSaveSystem.updateKeysProgress((current) => ({
+      ...current,
+      unlockedLevel: data.unlockedLevel,
+      completedLevelIds: [...new Set(data.completedLevelIds)],
+    }));
 
-    if (this.storage) {
-      this.storage.setItem(this.storageKey, JSON.stringify(normalized));
-    }
-
-    return normalized;
+    return normalizeSaveData(progress.unlockedLevel, progress.completedLevelIds);
   }
 
-  markLevelComplete(levelId: string, levelIndex: number): SaveData {
-    const current = this.read();
-    const completedLevelIds = [...new Set([...current.completedLevelIds, levelId])];
-    const nextUnlockedLevel = clampLevel(Math.max(current.unlockedLevel, levelIndex + 1), this.totalLevels);
+  getLevelResult(levelId: string): LevelResultRecord | null {
+    const progress = this.profileSaveSystem.getActiveProfile().keys;
+    const bestTimeMs = progress.bestTimesByLevelId[levelId];
+    const bestDeaths = progress.deathCountsByLevelId[levelId];
+    const bestLivesRemaining = progress.bestLivesRemainingByLevelId[levelId];
+    const lastCompletedAt = progress.lastCompletedAtByLevelId[levelId] ?? null;
 
-    return this.write({
-      unlockedLevel: nextUnlockedLevel,
-      completedLevelIds,
+    if (
+      bestTimeMs === undefined
+      && bestDeaths === undefined
+      && bestLivesRemaining === undefined
+      && lastCompletedAt === null
+    ) {
+      return null;
+    }
+
+    return {
+      bestTimeMs: bestTimeMs ?? null,
+      bestDeaths: bestDeaths ?? null,
+      bestLivesRemaining: bestLivesRemaining ?? null,
+      lastCompletedAt,
+    };
+  }
+
+  markLevelComplete(
+    levelId: string,
+    levelIndex: number,
+    result: LevelCompletionRecordInput = {},
+  ): SaveData {
+    const elapsedMs = sanitizeMetric(result.elapsedMs);
+    const deaths = sanitizeMetric(result.deaths);
+    const livesRemaining = sanitizeMetric(result.livesRemaining);
+    const completedAt = result.completedAt ?? new Date().toISOString();
+
+    const progress = this.profileSaveSystem.updateKeysProgress((current) => {
+      const nextProgress = {
+        ...current,
+        unlockedLevel: Math.max(current.unlockedLevel, levelIndex + 1),
+        completedLevelIds: [...new Set([...current.completedLevelIds, levelId])],
+      };
+
+      if (elapsedMs !== null) {
+        const currentBestTime = nextProgress.bestTimesByLevelId[levelId];
+
+        if (currentBestTime === undefined || elapsedMs < currentBestTime) {
+          nextProgress.bestTimesByLevelId[levelId] = elapsedMs;
+        }
+      }
+
+      if (deaths !== null) {
+        const currentBestDeaths = nextProgress.deathCountsByLevelId[levelId];
+
+        if (currentBestDeaths === undefined || deaths < currentBestDeaths) {
+          nextProgress.deathCountsByLevelId[levelId] = deaths;
+        }
+      }
+
+      if (livesRemaining !== null) {
+        nextProgress.bestLivesRemainingByLevelId[levelId] = Math.max(
+          nextProgress.bestLivesRemainingByLevelId[levelId] ?? 0,
+          livesRemaining,
+        );
+      }
+
+      nextProgress.lastCompletedAtByLevelId[levelId] = completedAt;
+      return nextProgress;
     });
+
+    return normalizeSaveData(progress.unlockedLevel, progress.completedLevelIds);
   }
 
   isUnlocked(levelIndex: number): boolean {
     return levelIndex <= this.read().unlockedLevel;
   }
 
-  reset(): SaveData {
-    if (this.storage?.removeItem) {
-      this.storage.removeItem(this.storageKey);
-    }
+  markCollectibleFound(collectibleId: string): string[] {
+    return this.profileSaveSystem.updateKeysProgress((current) => ({
+      ...current,
+      collectibleIds: [...new Set([...current.collectibleIds, collectibleId])],
+    })).collectibleIds;
+  }
 
-    return this.write(createDefaultData(this.totalLevels));
+  markSecretFound(secretId: string): string[] {
+    return this.profileSaveSystem.updateKeysProgress((current) => ({
+      ...current,
+      secretIds: [...new Set([...current.secretIds, secretId])],
+    })).secretIds;
+  }
+
+  reset(): SaveData {
+    const progress = this.profileSaveSystem.resetKeysProgress();
+    return normalizeSaveData(progress.unlockedLevel, progress.completedLevelIds);
   }
 }
 

@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 
 import { GAME_EVENTS } from '../core/gameEvents';
+import { settingsStore } from '../core/gameServices';
 import { SCENE_KEYS } from '../core/sceneKeys';
 import type { ObjectiveState } from '../types/level';
+import { StatusBanner } from '../ui/StatusBanner';
 
 interface LevelReadyPayload {
   levelIndex: number;
@@ -23,6 +25,17 @@ interface StatsPayload {
 
 interface LevelCompletedPayload {
   nextLevelIndex: number | null;
+  unlockedLevel: number;
+  elapsedMs: number;
+  deaths: number;
+  livesRemaining: number;
+  collectiblesFound: number;
+  totalCollectibles: number;
+  secretsFound: number;
+  totalSecrets: number;
+  isBestTime: boolean;
+  isBestDeaths: boolean;
+  isBestLivesRemaining: boolean;
 }
 
 interface LivesPayload {
@@ -30,12 +43,18 @@ interface LivesPayload {
   maxLives: number;
 }
 
+interface DiscoveryPayload {
+  kind: 'collectible' | 'secret';
+  text: string;
+}
+
 export class UIScene extends Phaser.Scene {
   private titleText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
   private statsText!: Phaser.GameObjects.Text;
   private objectiveText!: Phaser.GameObjects.Text;
-  private bannerText!: Phaser.GameObjects.Text;
+  private controlsText!: Phaser.GameObjects.Text;
+  private banner!: StatusBanner;
   private currentDeaths = 0;
   private currentCheckpointId: string | null = null;
   private currentLives = 5;
@@ -79,28 +98,26 @@ export class UIScene extends Phaser.Scene {
     this.objectiveText.setOrigin(1, 0);
     this.objectiveText.setScrollFactor(0);
 
-    this.add
+    this.controlsText = this.add
       .text(24, 682, 'Move: WASD/arrows  Jump: Space/W  Interact: E  Reset: R  Pause: Esc', {
         color: '#a0988e',
         fontFamily: 'Trebuchet MS, sans-serif',
         fontSize: '16px',
-      })
-      .setScrollFactor(0);
+      });
+    this.controlsText.setScrollFactor(0);
 
-    this.bannerText = this.add.text(640, 150, '', {
-      align: 'center',
-      backgroundColor: '#2a1f31',
-      color: '#f4ecde',
-      fontFamily: 'Georgia, Trebuchet MS, serif',
-      fontSize: '24px',
-      padding: { x: 18, y: 12 },
+    this.banner = new StatusBanner(this, 640, 150, {
+      textStyle: {
+        align: 'center',
+        color: '#f4ecde',
+        fontFamily: 'Georgia, Trebuchet MS, serif',
+        fontSize: '24px',
+      },
     });
-    this.bannerText.setOrigin(0.5);
-    this.bannerText.setScrollFactor(0);
-    this.bannerText.setVisible(false);
+    this.banner.setScrollFactor(0);
 
     const onLevelReady = (payload: LevelReadyPayload) => {
-      this.bannerText.setVisible(false);
+      this.banner.hide();
       this.currentDeaths = payload.deaths;
       this.currentCheckpointId = null;
       this.currentLives = payload.livesRemaining;
@@ -124,12 +141,30 @@ export class UIScene extends Phaser.Scene {
     };
 
     const onLevelCompleted = (payload: LevelCompletedPayload) => {
-      this.bannerText.setText(
-        payload.nextLevelIndex
-          ? 'Stage clear. Pushing forward...'
-          : 'Keys clear. Returning to the game menu...',
+      const records: string[] = [];
+
+      if (payload.isBestTime) {
+        records.push('best time');
+      }
+
+      if (payload.isBestDeaths) {
+        records.push('best falls');
+      }
+
+      if (payload.isBestLivesRemaining) {
+        records.push('best lives');
+      }
+
+      this.banner.show(
+        [
+          payload.nextLevelIndex
+            ? 'Stage clear. Pushing forward...'
+            : 'Keys clear. Returning to the game menu...',
+          `${this.formatElapsed(payload.elapsedMs)}  |  Falls ${payload.deaths}  |  Lives ${payload.livesRemaining}`,
+          `Relics ${payload.collectiblesFound}/${payload.totalCollectibles}  |  Secrets ${payload.secretsFound}/${payload.totalSecrets}`,
+          records.length > 0 ? `Record update: ${records.join(', ')}` : `Unlocked stage: ${payload.unlockedLevel}`,
+        ].join('\n'),
       );
-      this.bannerText.setVisible(true);
     };
 
     const onLivesChanged = (payload: LivesPayload) => {
@@ -139,25 +174,48 @@ export class UIScene extends Phaser.Scene {
     };
 
     const onRunFailed = () => {
-      this.bannerText.setText('Out of lives. The run is over.');
-      this.bannerText.setVisible(true);
+      this.banner.show('Out of lives. The run is over.');
+    };
+
+    const onDiscoveryFound = (payload: DiscoveryPayload) => {
+      this.banner.show(payload.text);
     };
 
     gameScene.events.on(GAME_EVENTS.LEVEL_READY, onLevelReady);
     gameScene.events.on(GAME_EVENTS.OBJECTIVE_STATE_CHANGED, onStateChanged);
     gameScene.events.on(GAME_EVENTS.STATS_CHANGED, onStatsChanged);
     gameScene.events.on(GAME_EVENTS.LIVES_CHANGED, onLivesChanged);
+    gameScene.events.on(GAME_EVENTS.DISCOVERY_FOUND, onDiscoveryFound);
     gameScene.events.on(GAME_EVENTS.LEVEL_COMPLETED, onLevelCompleted);
     gameScene.events.on(GAME_EVENTS.RUN_FAILED, onRunFailed);
+
+    this.refreshFromSettings();
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       gameScene.events.off(GAME_EVENTS.LEVEL_READY, onLevelReady);
       gameScene.events.off(GAME_EVENTS.OBJECTIVE_STATE_CHANGED, onStateChanged);
       gameScene.events.off(GAME_EVENTS.STATS_CHANGED, onStatsChanged);
       gameScene.events.off(GAME_EVENTS.LIVES_CHANGED, onLivesChanged);
+      gameScene.events.off(GAME_EVENTS.DISCOVERY_FOUND, onDiscoveryFound);
       gameScene.events.off(GAME_EVENTS.LEVEL_COMPLETED, onLevelCompleted);
       gameScene.events.off(GAME_EVENTS.RUN_FAILED, onRunFailed);
     });
+  }
+
+  refreshFromSettings(): void {
+    const settings = settingsStore.getSnapshot();
+    const titleColor = settings.highContrastHud ? '#fff6c2' : '#f4ecde';
+    const detailColor = settings.highContrastHud ? '#ffffff' : '#cabda9';
+    const statColor = settings.highContrastHud ? '#fefefe' : '#d8d2c9';
+    const controlsColor = settings.highContrastHud ? '#fff4a7' : '#a0988e';
+    const objectiveColor = settings.highContrastHud ? '#fff6c2' : '#f4ecde';
+
+    this.titleText.setColor(titleColor);
+    this.hintText.setColor(detailColor);
+    this.statsText.setColor(statColor);
+    this.objectiveText.setColor(objectiveColor);
+    this.controlsText.setColor(controlsColor);
+    this.controlsText.setVisible(settings.keyboardPrompts);
   }
 
   private buildStatsLabel(): string {
@@ -170,7 +228,16 @@ export class UIScene extends Phaser.Scene {
     return [
       `Keys: ${state.keysCollected}/${state.totalKeys}`,
       `Switches: ${state.switchesActivated}/${state.totalSwitches}`,
+      `Relics: ${state.collectiblesFound}/${state.totalCollectibles}`,
+      `Secrets: ${state.secretsFound}/${state.totalSecrets}`,
       `Exit: ${state.exitReady ? 'ready' : 'blocked'}`,
     ].join('\n');
+  }
+
+  private formatElapsed(elapsedMs: number): string {
+    const totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 }
